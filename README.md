@@ -1,6 +1,8 @@
 # BambuLab-Discord-RPC
 Displays your Bambu Lab 3D print status as a Discord Rich Presence activity - including job name and progress.
 
+![Example RPC Preview Image](example.png)
+
 # Setup
 1. clone the repository: `git clone https://github.com/SimeonYTRoot/BambuLab-Discord-RPC.git`
 2. enter the folder: `cd BambuLab-Discord-RPC`
