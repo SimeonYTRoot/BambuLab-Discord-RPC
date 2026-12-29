@@ -2,6 +2,7 @@ from pypresence import Presence
 from pypresence.types import ActivityType, StatusDisplayType
 import time
 import json5
+import json
 import ssl
 import paho.mqtt.client as mqtt
 import random
@@ -64,7 +65,7 @@ def on_connect(client, userdata, flags, reason_code, properties=None):
         client.subscribe(f"device/{config['SN']}/report")
         client.publish(
             f"device/{config['SN']}/request",
-            json5.dumps({"pushing": {"sequence_id": "0", "command": "pushall"}})
+            json.dumps({"pushing": {"sequence_id": "0", "command": "pushall"}})
         )
 
 def on_message(client, userdata, msg):
@@ -75,17 +76,17 @@ def on_message(client, userdata, msg):
     global last_json
     global config
 
-    payload = json5.loads(msg.payload.decode("utf-8"))
+    payload = json.loads(msg.payload.decode("utf-8"))
     print_data = payload.get("print", {})
 
     updates = {k: print_data[k] for k in TARGET_KEYS if k in print_data}
 
     if updates:
-        config["update_timeout"] = json5.load(open("config.json","r",encoding="utf-8")).get("update_timeout",config["update_timeout"])
+        config["update_timeout"] = json5.load(open("config.jsonc","r",encoding="utf-8")).get("update_timeout",config["update_timeout"])
 
         job.update(updates)
 
-        print(f"[{int(time.time())}]{"" if last_print is None else f' ({int(time.time()) - last_print}s)'}: \n{json5.dumps(job, indent=2)}")
+        print(f"[{int(time.time())}]{"" if last_print is None else f' ({int(time.time()) - last_print}s)'}: \n{json.dumps(job, indent=2)}")
         last_print=int(time.time())
 
         gcode_now = None
