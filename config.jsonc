@@ -1,0 +1,13 @@
+{
+    "printer_IP": "PRINTER IP", // found under Settings > Network/WLAN
+    "Access_Code": "PRINTER ACCESS CODE", // found under Settings > Network/WLAN
+    "SN": "PRINTER SERIAL NUMBER", // found in Mobile APP or BambuStudio
+    "update_timeout": "10*60", // sets the amount of seconds until the RPC is cleared - this can either be an integer in seconds or an equation
+    "privacy": {
+        "reveal_taskname": true, // sets if the taskname should be revealed !
+        "reveal_layercount": true, // sets if the layer progress should be revealed !
+        "do_emoticons": true, // sets if emoticons should be included in the messages !
+        "do_smileys": true // sets if smileys should be included
+        // if both smileys and emoticons are false, the text will stay plain instead.
+    }
+}
