@@ -59,6 +59,11 @@ previous_state = None
 last_print = None
 last_update = None
 last_json = None
+rpc_cleared = False
+
+def get_update_timeout():
+    timeout = config["update_timeout"]
+    return timeout if type(timeout) is int else int(eval(timeout))
 
 def on_connect(client, userdata, flags, reason_code, properties=None):
     if reason_code == 0:
@@ -74,6 +79,7 @@ def on_message(client, userdata, msg):
     global last_print
     global last_update
     global last_json
+    global rpc_cleared
     global config
 
     payload = json.loads(msg.payload.decode("utf-8"))
@@ -119,7 +125,7 @@ def on_message(client, userdata, msg):
                         start=gcode_now if gcode_now else now,
                         end=gcode_now + (job.get("mc_remaining_time") * 60) if gcode_now else int(time.time()) + (job.get("mc_remaining_time") * 60),
                     )
-                last_update = int(time.time())
+                    rpc_cleared = False
             case "IDLE":
                 RPC_name = f"idle {get_random_emoticon(['mid','sad'])}"
 
@@ -132,20 +138,20 @@ def on_message(client, userdata, msg):
                         start=now,
                         end=None,
                     )
-                last_update = int(time.time())
+                    rpc_cleared = False
 
-        if last_update is None:
-            last_update = int(time.time())
-        if last_json is None:
-            last_json = job
-        elif last_json != job:
-            last_json = job
-        elif last_json == job:
-            if int(time.time()) - last_update > (config["update_timeout"] if type(config["update_timeout"]) is int else int(eval(config["update_timeout"]))):
-                RPC.clear()
-                print(f"[{int(time.time())}]{"" if last_print is None else f' ({int(time.time()) - last_print}s)'}: RPC cleared!")
-            else:
-                print(f"[{int(time.time())}]{"" if last_print is None else f' ({int(time.time()) - last_print}s)'}: time remaining until timeout: {(config["update_timeout"] if type(config["update_timeout"]) is int else int(eval(config["update_timeout"]))) - (int(time.time()) - last_update)}s")
+        if last_json != job:
+            last_json = job.copy()
+            if job.get("gcode_state") in ("RUNNING", "PAUSE", "FINISH", "IDLE"):
+                last_update = time.monotonic()
+        elif (
+            last_update is not None
+            and not rpc_cleared
+            and time.monotonic() - last_update >= get_update_timeout()
+        ):
+            RPC.clear()
+            rpc_cleared = True
+            print(f"[{int(time.time())}] RPC cleared!")
 
 
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
