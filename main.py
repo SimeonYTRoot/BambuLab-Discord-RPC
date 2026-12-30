@@ -144,14 +144,18 @@ def on_message(client, userdata, msg):
             last_json = job.copy()
             if job.get("gcode_state") in ("RUNNING", "PAUSE", "FINISH", "IDLE"):
                 last_update = time.monotonic()
-        elif (
-            last_update is not None
-            and not rpc_cleared
-            and time.monotonic() - last_update >= get_update_timeout()
-        ):
-            RPC.clear()
-            rpc_cleared = True
-            print(f"[{int(time.time())}] RPC cleared!")
+        elif last_update is not None and not rpc_cleared:
+            timeout = get_update_timeout()
+            elapsed = time.monotonic() - last_update
+            if elapsed >= timeout:
+                RPC.clear()
+                rpc_cleared = True
+                print(f"[{int(time.time())}] RPC cleared!")
+            else:
+                print(
+                    f"[{int(time.time())}]{'' if last_print is None else f' ({int(time.time()) - last_print}s)'}: "
+                    f"time remaining until timeout: {int(timeout - elapsed)}s"
+                )
 
 
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
